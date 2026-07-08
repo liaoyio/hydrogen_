@@ -1,12 +1,12 @@
-import { Money } from "@shopify/hydrogen-classic";
-import type { MoneyV2 } from "@shopify/hydrogen-classic/storefront-api-types";
+import { Money } from "@shopify/hydrogen-classic"
+import type { MoneyV2 } from "@shopify/hydrogen-classic/storefront-api-types"
 
 export function ProductPrice({
   price,
   compareAtPrice,
 }: {
-  price?: MoneyV2;
-  compareAtPrice?: MoneyV2 | null;
+  price?: MoneyV2
+  compareAtPrice?: MoneyV2 | null
 }) {
   return (
     <div aria-label="Price" className="product-price" role="group">
@@ -23,5 +23,5 @@ export function ProductPrice({
         <span>&nbsp;</span>
       )}
     </div>
-  );
+  )
 }

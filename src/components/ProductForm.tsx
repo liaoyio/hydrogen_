@@ -1,45 +1,48 @@
 import {
-  canAddToCart,
-  type VariantOptionState,
-  type VariantOptionValueState,
-} from "@shopify/hydrogen";
-import { useEffect, useState } from "react";
-import { Link, useLocation } from "react-router";
+  canAddToCart
 
-import { useProductForm, type ProductData } from "~/lib/product";
-import { getVariantUrl } from "~/lib/variants";
+} from "@shopify/hydrogen"
+import type { VariantOptionState, VariantOptionValueState } from "@shopify/hydrogen"
+import { useEffect, useState } from "react"
+import { Link, useLocation } from "react-router"
 
-import { useAside } from "./Aside";
+import { useProductForm } from "~/lib/product"
+import type { ProductData } from "~/lib/product"
+import { getVariantUrl } from "~/lib/variants"
+
+import { useAside } from "./Aside"
 
 type ProductOptionValueSwatch = NonNullable<
   ProductData["options"][number]["optionValues"][number]["swatch"]
->;
-type ProductVariant = NonNullable<ProductData["selectedOrFirstAvailableVariant"]>;
-type ProductOption = VariantOptionState<ProductVariant>;
-type ProductOptionValue = VariantOptionValueState<ProductVariant>;
+>
+type ProductVariant = NonNullable<ProductData["selectedOrFirstAvailableVariant"]>
+type ProductOption = VariantOptionState<ProductVariant>
+type ProductOptionValue = VariantOptionValueState<ProductVariant>
 
 export function ProductForm({ product }: { product: ProductData }) {
-  const { options, selectedVariant, register, formProps, errors, pending } = useProductForm();
-  const { pathname, search } = useLocation();
-  const { open } = useAside();
-  const [isHydrated, setIsHydrated] = useState(false);
-  const addable = canAddToCart(product, options);
+  const { options, selectedVariant, register, formProps, errors, pending } = useProductForm()
+  const { pathname, search } = useLocation()
+  const { open } = useAside()
+  const [isHydrated, setIsHydrated] = useState(false)
+  const addable = canAddToCart(product, options)
 
   useEffect(() => {
-    setIsHydrated(true);
-  }, []);
+    setIsHydrated(true)
+  }, [])
 
   return (
     <div className="product-form">
       {options.map((option: ProductOption) => {
-        if (option.values.length === 1) return null;
+        if (option.values.length === 1) {
+          return null
+        }
 
         return (
           <div className="product-options" key={option.name}>
             <h5>{option.name}</h5>
             <div className="product-options-grid">
               {option.values.map((value: ProductOptionValue) => {
-                const swatch = getSwatch(product, option.name, value.name);
+                const swatch = getSwatch(product, option.name, value.name)
 
                 if (value.handle !== product.handle) {
                   // SEO
@@ -69,7 +72,7 @@ export function ProductForm({ product }: { product: ProductData }) {
                     >
                       <ProductOptionSwatch swatch={swatch} name={value.name} />
                     </Link>
-                  );
+                  )
                 } else {
                   // SEO
                   // When the variant is an update to the search param,
@@ -94,13 +97,13 @@ export function ProductForm({ product }: { product: ProductData }) {
                     >
                       <ProductOptionSwatch swatch={swatch} name={value.name} />
                     </button>
-                  );
+                  )
                 }
               })}
             </div>
             <br />
           </div>
-        );
+        )
       })}
       <form {...formProps({ afterSubmit: () => open("cart") })}>
         <input type="hidden" {...register("merchandiseId", {})} />
@@ -111,28 +114,32 @@ export function ProductForm({ product }: { product: ProductData }) {
       </form>
       {errors.userErrors[0] ? <p>{errors.userErrors[0].message}</p> : null}
     </div>
-  );
+  )
 }
 
 function getSwatch(product: ProductData, optionName: string, valueName: string) {
   return product.options
     .find((option: ProductData["options"][number]) => option.name === optionName)
-    ?.optionValues.find(
+    ?.optionValues
+    .find(
       (value: ProductData["options"][number]["optionValues"][number]) => value.name === valueName,
-    )?.swatch;
+    )
+    ?.swatch
 }
 
 function ProductOptionSwatch({
   swatch,
   name,
 }: {
-  swatch?: ProductOptionValueSwatch | null | undefined;
-  name: string;
+  swatch?: ProductOptionValueSwatch | null | undefined
+  name: string
 }) {
-  const image = swatch?.image?.previewImage?.url;
-  const color = swatch?.color;
+  const image = swatch?.image?.previewImage?.url
+  const color = swatch?.color
 
-  if (!image && !color) return name;
+  if (!image && !color) {
+    return name
+  }
 
   return (
     <div
@@ -144,5 +151,5 @@ function ProductOptionSwatch({
     >
       {!!image && <img src={image} alt={name} />}
     </div>
-  );
+  )
 }

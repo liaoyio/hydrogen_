@@ -1,94 +1,94 @@
-import type { CurrencyCode } from "@shopify/hydrogen-classic/storefront-api-types";
+import type { CurrencyCode } from "@shopify/hydrogen-classic/storefront-api-types"
 
 type ImageData = {
-  altText?: string | null;
-  height?: number | null;
-  url: string;
-  width?: number | null;
-};
+  altText?: string | null
+  height?: number | null
+  url: string
+  width?: number | null
+}
 
 type MoneyData = {
-  amount: string;
-  currencyCode: CurrencyCode;
-};
+  amount: string
+  currencyCode: CurrencyCode
+}
 
 type PageInfo = {
-  hasNextPage: boolean;
-  hasPreviousPage: boolean;
-  startCursor?: string | null;
-  endCursor?: string | null;
-};
+  hasNextPage: boolean
+  hasPreviousPage: boolean
+  startCursor?: string | null
+  endCursor?: string | null
+}
 
 type SearchProduct = {
-  handle: string;
-  id: string;
-  title: string;
-  trackingParameters?: string | null;
+  handle: string
+  id: string
+  title: string
+  trackingParameters?: string | null
   selectedOrFirstAvailableVariant?: {
-    image?: ImageData | null;
-    price: MoneyData;
-  } | null;
-};
+    image?: ImageData | null
+    price: MoneyData
+  } | null
+}
 
 type SearchArticle = {
-  handle: string;
-  id: string;
-  title: string;
-  trackingParameters?: string | null;
-};
+  handle: string
+  id: string
+  title: string
+  trackingParameters?: string | null
+}
 
 type SearchPage = {
-  handle: string;
-  id: string;
-  title: string;
-  trackingParameters?: string | null;
-};
+  handle: string
+  id: string
+  title: string
+  trackingParameters?: string | null
+}
 
 type PredictiveArticle = SearchArticle & {
-  blog: { handle: string };
-  image?: ImageData | null;
-};
+  blog: { handle: string }
+  image?: ImageData | null
+}
 
 type PredictiveCollection = {
-  handle: string;
-  id: string;
-  title: string;
-  image?: ImageData | null;
-  trackingParameters?: string | null;
-};
+  handle: string
+  id: string
+  title: string
+  image?: ImageData | null
+  trackingParameters?: string | null
+}
 
-type PredictivePage = SearchPage;
-type PredictiveProduct = SearchProduct;
+type PredictivePage = SearchPage
+type PredictiveProduct = SearchProduct
 
 type PredictiveQuery = {
-  text: string;
-  styledText: string;
-  trackingParameters?: string | null;
-};
+  text: string
+  styledText: string
+  trackingParameters?: string | null
+}
 
 type ResultWithItems<Type extends "predictive" | "regular", Items> = {
-  type: Type;
-  term: string;
-  error?: string;
-  result: { total: number; items: Items };
-};
+  type: Type
+  term: string
+  error?: string
+  result: { total: number, items: Items }
+}
 
 export type RegularSearchItems = {
-  articles: { nodes: SearchArticle[] };
-  pages: { nodes: SearchPage[] };
-  products: { nodes: SearchProduct[]; pageInfo: PageInfo };
-};
+  articles: { nodes: SearchArticle[] }
+  pages: { nodes: SearchPage[] }
+  products: { nodes: SearchProduct[], pageInfo: PageInfo }
+}
 
 export type PredictiveSearchItems = {
-  articles: PredictiveArticle[];
-  collections: PredictiveCollection[];
-  pages: PredictivePage[];
-  products: PredictiveProduct[];
-  queries: PredictiveQuery[];
-};
+  articles: PredictiveArticle[]
+  collections: PredictiveCollection[]
+  pages: PredictivePage[]
+  products: PredictiveProduct[]
+  queries: PredictiveQuery[]
+}
 
-export type RegularSearchReturn = ResultWithItems<"regular", RegularSearchItems>;
-export type PredictiveSearchReturn = ResultWithItems<"predictive", PredictiveSearchItems>;
+export type RegularSearchReturn = ResultWithItems<"regular", RegularSearchItems>
+export type PredictiveSearchReturn = ResultWithItems<"predictive", PredictiveSearchItems>
 
 /**
  * Returns the empty state of a predictive search result to reset the search state.
@@ -103,18 +103,18 @@ export function getEmptyPredictiveSearchResult(): PredictiveSearchReturn["result
       pages: [],
       queries: [],
     },
-  };
+  }
 }
 
 interface UrlWithTrackingParams {
   /** The base URL to which the tracking parameters will be appended. */
-  baseUrl: string;
+  baseUrl: string
   /** The trackingParams returned by the Storefront API. */
-  trackingParams?: string | null;
+  trackingParams?: string | null
   /** Any additional query parameters to be appended to the URL. */
-  params?: Record<string, string>;
+  params?: Record<string, string>
   /** The search term to be appended to the URL. */
-  term: string;
+  term: string
 }
 
 /**
@@ -140,11 +140,11 @@ export function urlWithTrackingParams({
   let search = new URLSearchParams({
     ...extraParams,
     q: encodeURIComponent(term),
-  }).toString();
+  }).toString()
 
   if (trackingParams) {
-    search = `${search}&${trackingParams}`;
+    search = `${search}&${trackingParams}`
   }
 
-  return `${baseUrl}?${search}`;
+  return `${baseUrl}?${search}`
 }

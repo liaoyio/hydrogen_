@@ -1,14 +1,19 @@
 {
   "name": "hydrogen",
+  "type": "module",
   "version": "2026.4.2",
   "private": true,
-  "type": "module",
   "sideEffects": false,
+  "engines": {
+    "node": "^22 || ^24"
+  },
   "scripts": {
     "build": "shopify hydrogen build --no-lockfile-check",
     "dev": "shopify hydrogen dev",
     "preview": "shopify hydrogen preview --build",
-    "typecheck": "react-router typegen && tsc --noEmit"
+    "typecheck": "react-router typegen && tsc --noEmit",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix"
   },
   "dependencies": {
     "@shopify/hydrogen": "0.0.0-preview-0c3bff8-20260618001533",
@@ -19,6 +24,8 @@
     "react-router": "7.15.1"
   },
   "devDependencies": {
+    "@antfu/eslint-config": "^9.1.0",
+    "@eslint-react/eslint-plugin": "^5.9.2",
     "@react-router/dev": "7.15.1",
     "@react-router/fs-routes": "7.15.1",
     "@shopify/cli": "3.94.3",
@@ -28,12 +35,15 @@
     "@total-typescript/ts-reset": "^0.6.1",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
+    "eslint": "^10.5.0",
+    "eslint-plugin-format": "^2.0.1",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "eslint-plugin-react-refresh": "^0.5.3",
     "tailwindcss": "^4.2.2",
     "typescript": "^5.9.3",
     "vite": "^8.0.3"
   },
-  "browserslist": [ "defaults" ],
-  "engines": {
-    "node": "^22 || ^24"
-  }
+  "browserslist": [
+    "defaults"
+  ]
 }

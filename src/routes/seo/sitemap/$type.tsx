@@ -1,0 +1,17 @@
+import { getSitemap } from "@shopify/hydrogen-classic"
+import type { Storefront } from "@shopify/hydrogen-classic"
+
+import type { Route } from "../+types/sitemap.$type.$page[.xml]"
+
+export async function loader({ request, params, context: { storefront } }: Route.LoaderArgs) {
+  const response = await getSitemap({
+    storefront: storefront as unknown as Storefront,
+    request,
+    params,
+    locales: ["EN-US"],
+    getLink: ({ type, baseUrl, handle }) => `${baseUrl}/${type}/${handle}`,
+  })
+
+  response.headers.set("Cache-Control", `max-age=${60 * 60 * 24}`)
+  return response
+}

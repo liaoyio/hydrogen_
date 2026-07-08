@@ -1,38 +1,38 @@
 {
- "include": [
-  "env.d.ts",
-  "src/**/*.ts",
-  "src/**/*.tsx",
-  "src/**/*.d.ts",
-  "*.ts",
-  "*.tsx",
-  "*.d.ts",
-  ".react-router/types/**/*"
-],
-  "exclude": ["node_modules", "dist", "build", "packages/**/dist/**/*"],
   "compilerOptions": {
-    "lib": ["DOM", "DOM.Iterable", "ES2022"],
-    "isolatedModules": true,
-    "esModuleInterop": true,
-    "jsx": "react-jsx",
-    "moduleResolution": "Bundler",
-    "resolveJsonModule": true,
-    "module": "ES2022",
+    "incremental": true,
+    "composite": false,
     "target": "ES2022",
-    "strict": true,
-    "allowJs": true,
-    "forceConsistentCasingInFileNames": true,
-    "skipLibCheck": true,
+    "jsx": "react-jsx",
+    "lib": ["DOM", "DOM.Iterable", "ES2022"],
     "baseUrl": ".",
-    "types": ["@shopify/oxygen-workers-types", "react-router", "vite/client"],
+    "rootDirs": [".", "./.react-router/types"],
+    "module": "ES2022",
+    "moduleResolution": "Bundler",
     "paths": {
       "@shared/*": ["src/shared/*"],
       "~/*": ["src/*"]
     },
+    "resolveJsonModule": true,
+    "types": ["@shopify/oxygen-workers-types", "react-router", "vite/client"],
+    "allowJs": true,
+    "strict": true,
     "noEmit": true,
-    "rootDirs": [".", "./.react-router/types"],
-    "incremental": true,
-    "composite": false,
-    "verbatimModuleSyntax": true
-  }
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+    "skipLibCheck": true
+  },
+  "include": [
+    "env.d.ts",
+    "src/**/*.ts",
+    "src/**/*.tsx",
+    "src/**/*.d.ts",
+    "*.ts",
+    "*.tsx",
+    "*.d.ts",
+    ".react-router/types/**/*"
+  ],
+  "exclude": ["node_modules", "dist", "build", "packages/**/dist/**/*"]
 }

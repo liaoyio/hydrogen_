@@ -1,37 +1,37 @@
-import { Image, Money } from "@shopify/hydrogen-classic";
-import type { CurrencyCode } from "@shopify/hydrogen-classic/storefront-api-types";
-import { Link } from "react-router";
+import { Image, Money } from "@shopify/hydrogen-classic"
+import type { CurrencyCode } from "@shopify/hydrogen-classic/storefront-api-types"
+import { Link } from "react-router"
 
-import { useVariantUrl } from "~/lib/variants";
+import { useVariantUrl } from "~/lib/variants"
 
 export type ProductItemData = {
-  id: string;
-  handle: string;
-  title: string;
+  id: string
+  handle: string
+  title: string
   featuredImage?: {
-    altText?: string | null;
-    height?: number | null;
-    id?: string | null;
-    url: string;
-    width?: number | null;
-  } | null;
+    altText?: string | null
+    height?: number | null
+    id?: string | null
+    url: string
+    width?: number | null
+  } | null
   priceRange: {
     minVariantPrice: {
-      amount: string;
-      currencyCode: CurrencyCode;
-    };
-  };
-};
+      amount: string
+      currencyCode: CurrencyCode
+    }
+  }
+}
 
 export function ProductItem({
   product,
   loading,
 }: {
-  product: ProductItemData;
-  loading?: "eager" | "lazy";
+  product: ProductItemData
+  loading?: "eager" | "lazy"
 }) {
-  const variantUrl = useVariantUrl(product.handle);
-  const image = product.featuredImage;
+  const variantUrl = useVariantUrl(product.handle)
+  const image = product.featuredImage
   return (
     <Link className="product-item" key={product.id} prefetch="intent" to={variantUrl}>
       {image && (
@@ -48,5 +48,5 @@ export function ProductItem({
         <Money data={product.priceRange.minVariantPrice} />
       </small>
     </Link>
-  );
+  )
 }

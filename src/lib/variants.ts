@@ -1,9 +1,9 @@
-import type { SelectedOption } from "@shopify/hydrogen";
-import { useMemo } from "react";
-import { useLocation } from "react-router";
+import type { SelectedOption } from "@shopify/hydrogen"
+import { useMemo } from "react"
+import { useLocation } from "react-router"
 
 export function useVariantUrl(handle: string, selectedOptions?: SelectedOption[]) {
-  const { pathname } = useLocation();
+  const { pathname } = useLocation()
 
   return useMemo(() => {
     return getVariantUrl({
@@ -11,8 +11,8 @@ export function useVariantUrl(handle: string, selectedOptions?: SelectedOption[]
       pathname,
       searchParams: new URLSearchParams(),
       selectedOptions,
-    });
-  }, [handle, selectedOptions, pathname]);
+    })
+  }, [handle, selectedOptions, pathname])
 }
 
 export function getVariantUrl({
@@ -22,26 +22,26 @@ export function getVariantUrl({
   searchParams,
   selectedOptions,
 }: {
-  handle: string;
-  optionNames?: string[];
-  pathname: string;
-  searchParams: URLSearchParams;
-  selectedOptions?: SelectedOption[];
+  handle: string
+  optionNames?: string[]
+  pathname: string
+  searchParams: URLSearchParams
+  selectedOptions?: SelectedOption[]
 }) {
-  const match = /(\/[a-zA-Z]{2}-[a-zA-Z]{2}\/)/g.exec(pathname);
-  const isLocalePathname = match && match.length > 0;
+  const match = /(\/[a-z]{2}-[a-z]{2}\/)/i.exec(pathname)
+  const isLocalePathname = match && match.length > 0
 
-  const path = isLocalePathname ? `${match![0]}products/${handle}` : `/products/${handle}`;
+  const path = isLocalePathname ? `${match![0]}products/${handle}` : `/products/${handle}`
 
   optionNames?.forEach((name) => {
-    searchParams.delete(name);
-  });
+    searchParams.delete(name)
+  })
 
   selectedOptions?.forEach((option) => {
-    searchParams.set(option.name, option.value);
-  });
+    searchParams.set(option.name, option.value)
+  })
 
-  const searchString = searchParams.toString();
+  const searchString = searchParams.toString()
 
-  return path + (searchString ? "?" + searchParams.toString() : "");
+  return path + (searchString ? `?${searchParams.toString()}` : "")
 }

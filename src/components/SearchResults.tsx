@@ -1,15 +1,16 @@
-import { Image, Money, Pagination } from "@shopify/hydrogen-classic";
-import { Link } from "react-router";
+import { Image, Money, Pagination } from "@shopify/hydrogen-classic"
+import { Link } from "react-router"
 
-import { urlWithTrackingParams, type RegularSearchReturn } from "~/lib/search";
+import { urlWithTrackingParams } from "~/lib/search"
+import type { RegularSearchReturn } from "~/lib/search"
 
-type SearchItems = RegularSearchReturn["result"]["items"];
-type PartialSearchResult<ItemType extends keyof SearchItems> = Pick<SearchItems, ItemType> &
-  Pick<RegularSearchReturn, "term">;
+type SearchItems = RegularSearchReturn["result"]["items"]
+type PartialSearchResult<ItemType extends keyof SearchItems> = Pick<SearchItems, ItemType>
+  & Pick<RegularSearchReturn, "term">
 
 type SearchResultsProps = RegularSearchReturn & {
-  children: (args: SearchItems & { term: string }) => React.ReactNode;
-};
+  children: (args: SearchItems & { term: string }) => React.ReactNode
+}
 
 export function SearchResults({
   term,
@@ -17,20 +18,20 @@ export function SearchResults({
   children,
 }: Omit<SearchResultsProps, "error" | "type">) {
   if (!result?.total) {
-    return null;
+    return null
   }
 
-  return children({ ...result.items, term });
+  return children({ ...result.items, term })
 }
 
-SearchResults.Articles = SearchResultsArticles;
-SearchResults.Pages = SearchResultsPages;
-SearchResults.Products = SearchResultsProducts;
-SearchResults.Empty = SearchResultsEmpty;
+SearchResults.Articles = SearchResultsArticles
+SearchResults.Pages = SearchResultsPages
+SearchResults.Products = SearchResultsProducts
+SearchResults.Empty = SearchResultsEmpty
 
 function SearchResultsArticles({ term, articles }: PartialSearchResult<"articles">) {
   if (!articles?.nodes.length) {
-    return null;
+    return null
   }
 
   return (
@@ -42,7 +43,7 @@ function SearchResultsArticles({ term, articles }: PartialSearchResult<"articles
             baseUrl: `/blogs/${article.handle}`,
             trackingParams: article.trackingParameters,
             term,
-          });
+          })
 
           return (
             <div className="search-results-item" key={article.id}>
@@ -50,17 +51,17 @@ function SearchResultsArticles({ term, articles }: PartialSearchResult<"articles
                 {article.title}
               </Link>
             </div>
-          );
+          )
         })}
       </div>
       <br />
     </div>
-  );
+  )
 }
 
 function SearchResultsPages({ term, pages }: PartialSearchResult<"pages">) {
   if (!pages?.nodes.length) {
-    return null;
+    return null
   }
 
   return (
@@ -72,7 +73,7 @@ function SearchResultsPages({ term, pages }: PartialSearchResult<"pages">) {
             baseUrl: `/pages/${page.handle}`,
             trackingParams: page.trackingParameters,
             term,
-          });
+          })
 
           return (
             <div className="search-results-item" key={page.id}>
@@ -80,17 +81,17 @@ function SearchResultsPages({ term, pages }: PartialSearchResult<"pages">) {
                 {page.title}
               </Link>
             </div>
-          );
+          )
         })}
       </div>
       <br />
     </div>
-  );
+  )
 }
 
 function SearchResultsProducts({ term, products }: PartialSearchResult<"products">) {
   if (!products?.nodes.length) {
-    return null;
+    return null
   }
 
   return (
@@ -103,10 +104,10 @@ function SearchResultsProducts({ term, products }: PartialSearchResult<"products
               baseUrl: `/products/${product.handle}`,
               trackingParams: product.trackingParameters,
               term,
-            });
+            })
 
-            const price = product?.selectedOrFirstAvailableVariant?.price;
-            const image = product?.selectedOrFirstAvailableVariant?.image;
+            const price = product?.selectedOrFirstAvailableVariant?.price
+            const image = product?.selectedOrFirstAvailableVariant?.image
 
             return (
               <div className="search-results-item" key={product.id}>
@@ -118,8 +119,8 @@ function SearchResultsProducts({ term, products }: PartialSearchResult<"products
                   </div>
                 </Link>
               </div>
-            );
-          });
+            )
+          })
 
           return (
             <div>
@@ -136,14 +137,14 @@ function SearchResultsProducts({ term, products }: PartialSearchResult<"products
                 <NextLink>{isLoading ? "Loading..." : <span>Load more ↓</span>}</NextLink>
               </div>
             </div>
-          );
+          )
         }}
       </Pagination>
       <br />
     </div>
-  );
+  )
 }
 
 function SearchResultsEmpty() {
-  return <p>No results, try a different search.</p>;
+  return <p>No results, try a different search.</p>
 }

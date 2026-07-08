@@ -1,22 +1,23 @@
-import { AnalyticsEvent, type CartData, type CartPending } from "@shopify/hydrogen";
-import { Suspense } from "react";
-import { Await, NavLink } from "react-router";
+import { AnalyticsEvent } from "@shopify/hydrogen"
+import type { CartData, CartPending } from "@shopify/hydrogen"
+import { Suspense } from "react"
+import { Await, NavLink } from "react-router"
 
-import { useAside } from "~/components/Aside";
-import { toAnalyticsCart, useAnalytics, useAnalyticsCarts } from "~/lib/analytics";
-import { useCart } from "~/lib/cart";
-import type { HeaderQuery } from "~/lib/fragments";
+import { useAside } from "~/components/Aside"
+import { toAnalyticsCart, useAnalytics, useAnalyticsCarts } from "~/lib/analytics"
+import { useCart } from "~/lib/cart"
+import type { HeaderQuery } from "~/lib/fragments"
 
 interface HeaderProps {
-  header: HeaderQuery;
-  isLoggedIn: Promise<boolean>;
-  publicStoreDomain: string;
+  header: HeaderQuery
+  isLoggedIn: Promise<boolean>
+  publicStoreDomain: string
 }
 
-type Viewport = "desktop" | "mobile";
+type Viewport = "desktop" | "mobile"
 
 export function Header({ header, isLoggedIn, publicStoreDomain }: HeaderProps) {
-  const { shop, menu } = header;
+  const { shop, menu } = header
   return (
     <header className="header">
       <NavLink prefetch="intent" to="/" style={activeLinkStyle} end>
@@ -30,7 +31,7 @@ export function Header({ header, isLoggedIn, publicStoreDomain }: HeaderProps) {
       />
       <HeaderCtas isLoggedIn={isLoggedIn} />
     </header>
-  );
+  )
 }
 
 export function HeaderMenu({
@@ -39,13 +40,13 @@ export function HeaderMenu({
   viewport,
   publicStoreDomain,
 }: {
-  menu: HeaderProps["header"]["menu"];
-  primaryDomainUrl: HeaderProps["header"]["shop"]["primaryDomain"]["url"];
-  viewport: Viewport;
-  publicStoreDomain: HeaderProps["publicStoreDomain"];
+  menu: HeaderProps["header"]["menu"]
+  primaryDomainUrl: HeaderProps["header"]["shop"]["primaryDomain"]["url"]
+  viewport: Viewport
+  publicStoreDomain: HeaderProps["publicStoreDomain"]
 }) {
-  const className = `header-menu-${viewport}`;
-  const { close } = useAside();
+  const className = `header-menu-${viewport}`
+  const { close } = useAside()
 
   return (
     <nav className={className} role="navigation">
@@ -55,15 +56,17 @@ export function HeaderMenu({
         </NavLink>
       )}
       {(menu || FALLBACK_HEADER_MENU).items.map((item) => {
-        if (!item.url) return null;
+        if (!item.url) {
+          return null
+        }
 
         // if the url is internal, we strip the domain
-        const url =
-          item.url.includes("myshopify.com") ||
-          item.url.includes(publicStoreDomain) ||
-          item.url.includes(primaryDomainUrl)
+        const url
+          = item.url.includes("myshopify.com")
+            || item.url.includes(publicStoreDomain)
+            || item.url.includes(primaryDomainUrl)
             ? new URL(item.url).pathname
-            : item.url;
+            : item.url
         return (
           <NavLink
             className="header-menu-item"
@@ -76,10 +79,10 @@ export function HeaderMenu({
           >
             {item.title}
           </NavLink>
-        );
+        )
       })}
     </nav>
-  );
+  )
 }
 
 function HeaderCtas({ isLoggedIn }: Pick<HeaderProps, "isLoggedIn">) {
@@ -89,65 +92,71 @@ function HeaderCtas({ isLoggedIn }: Pick<HeaderProps, "isLoggedIn">) {
       <NavLink prefetch="intent" to="/account" style={activeLinkStyle}>
         <Suspense fallback="Sign in">
           <Await resolve={isLoggedIn} errorElement="Sign in">
-            {(isLoggedIn) => (isLoggedIn ? "Account" : "Sign in")}
+            {isLoggedIn => (isLoggedIn ? "Account" : "Sign in")}
           </Await>
         </Suspense>
       </NavLink>
       <SearchToggle />
       <CartToggle />
     </nav>
-  );
+  )
 }
 
 function HeaderMenuMobileToggle() {
-  const { open } = useAside();
+  const { open } = useAside()
   return (
     <button className="header-menu-mobile-toggle reset" onClick={() => open("mobile")}>
       <h3>☰</h3>
     </button>
-  );
+  )
 }
 
 function SearchToggle() {
-  const { open } = useAside();
+  const { open } = useAside()
   return (
     <button className="reset" onClick={() => open("search")}>
       Search
     </button>
-  );
+  )
 }
 
-function CartBadge({ cart, pending }: { cart: CartData; pending: CartPending }) {
-  const { open } = useAside();
-  const analytics = useAnalytics();
-  const { prevCart } = useAnalyticsCarts();
+function CartBadge({ cart, pending }: { cart: CartData, pending: CartPending }) {
+  const { open } = useAside()
+  const analytics = useAnalytics()
+  const { prevCart } = useAnalyticsCarts()
 
   return (
     <a
       href="/cart"
       onClick={(e) => {
-        e.preventDefault();
-        open("cart");
-        if (!analytics) return;
-        const analyticsCart = toAnalyticsCart({ ...cart, pending });
-        if (!analyticsCart) return;
+        e.preventDefault()
+        open("cart")
+        if (!analytics) {
+          return
+        }
+        const analyticsCart = toAnalyticsCart({ ...cart, pending })
+        if (!analyticsCart) {
+          return
+        }
 
         analytics.bus.publish(AnalyticsEvent.CART_VIEWED, {
           cart: analyticsCart,
           prevCart,
           shop: analytics.shop,
           url: analytics.url,
-        });
+        })
       }}
     >
-      Cart <span aria-label={`(items: ${cart.totalQuantity})`}>{cart.totalQuantity}</span>
+      Cart
+      {" "}
+      <span aria-label={`(items: ${cart.totalQuantity})`}>{cart.totalQuantity}</span>
     </a>
-  );
+  )
 }
 
 function CartToggle() {
-  const cart = useCart((cart) => cart);
-  return <CartBadge cart={cart.data} pending={cart.pending} />;
+  const cart = useCart(cart => cart)
+  return <CartBadge cart={cart.data} pending={cart.pending} />
 }
 
 const FALLBACK_HEADER_MENU = {
@@ -190,11 +199,11 @@ const FALLBACK_HEADER_MENU = {
       items: [],
     },
   ],
-};
+}
 
-function activeLinkStyle({ isActive, isPending }: { isActive: boolean; isPending: boolean }) {
+function activeLinkStyle({ isActive, isPending }: { isActive: boolean, isPending: boolean }) {
   return {
     fontWeight: isActive ? "bold" : undefined,
     color: isPending ? "grey" : "black",
-  };
+  }
 }

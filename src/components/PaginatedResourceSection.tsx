@@ -1,5 +1,5 @@
-import { Pagination } from "@shopify/hydrogen-classic";
-import * as React from "react";
+import { Pagination } from "@shopify/hydrogen-classic"
+import * as React from "react"
 
 /**
  * <PaginatedResourceSection> encapsulates the previous and next pagination behaviors throughout your application.
@@ -10,15 +10,15 @@ export function PaginatedResourceSection<NodesType>({
   ariaLabel,
   resourcesClassName,
 }: {
-  connection: React.ComponentProps<typeof Pagination<NodesType>>["connection"];
-  children: (args: { node: NodesType; index: number }) => React.ReactNode;
-  ariaLabel?: string;
-  resourcesClassName?: string;
+  connection: React.ComponentProps<typeof Pagination<NodesType>>["connection"]
+  children: (args: { node: NodesType, index: number }) => React.ReactNode
+  ariaLabel?: string
+  resourcesClassName?: string
 }) {
   return (
     <Pagination connection={connection}>
       {({ nodes, isLoading, PreviousLink, NextLink }) => {
-        const resourcesMarkup = nodes.map((node, index) => children({ node, index }));
+        const resourcesMarkup = nodes.map((node, index) => children({ node, index }))
 
         return (
           <div>
@@ -27,7 +27,9 @@ export function PaginatedResourceSection<NodesType>({
                 "Loading..."
               ) : (
                 <span>
-                  <span aria-hidden="true">↑</span> Load previous
+                  <span aria-hidden="true">↑</span>
+                  {" "}
+                  Load previous
                 </span>
               )}
             </PreviousLink>
@@ -47,13 +49,15 @@ export function PaginatedResourceSection<NodesType>({
                 "Loading..."
               ) : (
                 <span>
-                  Load more <span aria-hidden="true">↓</span>
+                  Load more
+                  {" "}
+                  <span aria-hidden="true">↓</span>
                 </span>
               )}
             </NextLink>
           </div>
-        );
+        )
       }}
     </Pagination>
-  );
+  )
 }

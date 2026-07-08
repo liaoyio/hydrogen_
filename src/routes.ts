@@ -1,7 +1,11 @@
-import { type RouteConfig } from "@react-router/dev/routes";
-import { flatRoutes } from "@react-router/fs-routes";
+import type { RouteConfig } from "@react-router/dev/routes"
+
+import seoRoutes from "./routes/seo/route"
+import shopRoutes from "./routes/shop/route"
+import fallbackRoutes from "./routes/fallback/route"
 
 export default [
-  ...(await flatRoutes()),
-] satisfies RouteConfig;
-
+  ...shopRoutes,
+  ...seoRoutes,
+  ...fallbackRoutes
+] satisfies RouteConfig

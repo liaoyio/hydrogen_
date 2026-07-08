@@ -1,8 +1,8 @@
-import { reactRouter } from "@react-router/dev/vite";
-import { hydrogen } from "@shopify/hydrogen-classic/vite";
-import { oxygen } from "@shopify/mini-oxygen/vite";
-import tailwindcss from "@tailwindcss/vite";
-import { defineConfig } from "vite";
+import { reactRouter } from "@react-router/dev/vite"
+import { hydrogen } from "@shopify/hydrogen-classic/vite"
+import { oxygen } from "@shopify/mini-oxygen/vite"
+import tailwindcss from "@tailwindcss/vite"
+import { defineConfig } from "vite"
 
 export default defineConfig({
   plugins: [tailwindcss(), hydrogen(), oxygen(), reactRouter()],
@@ -32,4 +32,4 @@ export default defineConfig({
   server: {
     allowedHosts: [".tryhydrogen.dev"],
   },
-});
+})

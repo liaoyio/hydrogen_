@@ -1,22 +1,22 @@
-import type { CartData } from "@shopify/hydrogen";
-import { Money } from "@shopify/hydrogen-classic";
-import type { MoneyV2 } from "@shopify/hydrogen-classic/storefront-api-types";
-import { useId } from "react";
+import type { CartData } from "@shopify/hydrogen"
+import { Money } from "@shopify/hydrogen-classic"
+import type { MoneyV2 } from "@shopify/hydrogen-classic/storefront-api-types"
+import { useId } from "react"
 
-import type { CartLayout } from "~/components/CartMain";
-import { useCartForm } from "~/lib/cart";
+import type { CartLayout } from "~/components/CartMain"
+import { useCartForm } from "~/lib/cart"
 
 type CartSummaryProps = {
-  cart: CartData;
-  layout: CartLayout;
-};
+  cart: CartData
+  layout: CartLayout
+}
 
 export function CartSummary({ cart, layout }: CartSummaryProps) {
-  const className = layout === "page" ? "cart-summary-page" : "cart-summary-aside";
-  const summaryId = useId();
-  const discountsHeadingId = useId();
-  const discountCodeInputId = useId();
-  const subtotalAmount = toHydrogenMoney(cart.cost.subtotalAmount);
+  const className = layout === "page" ? "cart-summary-page" : "cart-summary-aside"
+  const summaryId = useId()
+  const discountsHeadingId = useId()
+  const discountCodeInputId = useId()
+  const subtotalAmount = toHydrogenMoney(cart.cost.subtotalAmount)
 
   return (
     <div aria-labelledby={summaryId} className={className}>
@@ -32,15 +32,17 @@ export function CartSummary({ cart, layout }: CartSummaryProps) {
       />
       <CartCheckoutActions checkoutUrl={cart.checkoutUrl} />
     </div>
-  );
+  )
 }
 
 function toHydrogenMoney(value: CartData["cost"]["subtotalAmount"]): MoneyV2 | null {
-  return value.amount && value.currencyCode ? (value as MoneyV2) : null;
+  return value.amount && value.currencyCode ? (value as MoneyV2) : null
 }
 
 function CartCheckoutActions({ checkoutUrl }: { checkoutUrl?: string | null }) {
-  if (!checkoutUrl) return null;
+  if (!checkoutUrl) {
+    return null
+  }
 
   return (
     <div>
@@ -49,7 +51,7 @@ function CartCheckoutActions({ checkoutUrl }: { checkoutUrl?: string | null }) {
       </a>
       <br />
     </div>
-  );
+  )
 }
 
 function CartDiscounts({
@@ -57,18 +59,18 @@ function CartDiscounts({
   discountsHeadingId,
   discountCodeInputId,
 }: {
-  discountCodes: CartData["discountCodes"];
-  discountsHeadingId: string;
-  discountCodeInputId: string;
+  discountCodes: CartData["discountCodes"]
+  discountsHeadingId: string
+  discountCodeInputId: string
 }) {
-  const codes = discountCodes.filter((discount) => discount.applicable).map(({ code }) => code);
+  const codes = discountCodes.filter(discount => discount.applicable).map(({ code }) => code)
 
   return (
     <section aria-label="Discounts">
       <dl hidden={!codes.length}>
         <div>
           <dt id={discountsHeadingId}>Discounts</dt>
-          {codes.map((code) => (
+          {codes.map(code => (
             <RemoveDiscountForm key={code} code={code} discountsHeadingId={discountsHeadingId} />
           ))}
         </div>
@@ -76,11 +78,11 @@ function CartDiscounts({
 
       <ApplyDiscountForm discountCodeInputId={discountCodeInputId} />
     </section>
-  );
+  )
 }
 
 function ApplyDiscountForm({ discountCodeInputId }: { discountCodeInputId: string }) {
-  const { formProps, register } = useCartForm();
+  const { formProps, register } = useCartForm()
 
   return (
     <form {...formProps()}>
@@ -100,17 +102,17 @@ function ApplyDiscountForm({ discountCodeInputId }: { discountCodeInputId: strin
         </button>
       </div>
     </form>
-  );
+  )
 }
 
 function RemoveDiscountForm({
   code,
   discountsHeadingId,
 }: {
-  code: string;
-  discountsHeadingId: string;
+  code: string
+  discountsHeadingId: string
 }) {
-  const { formProps, register } = useCartForm();
+  const { formProps, register } = useCartForm()
 
   return (
     <form {...formProps()}>
@@ -127,5 +129,5 @@ function RemoveDiscountForm({
         </button>
       </div>
     </form>
-  );
+  )
 }

@@ -1,12 +1,12 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState } from "react"
 
-import { useCartForm } from "~/lib/cart";
+import { useCartForm } from "~/lib/cart"
 
 type AddToCartLine = {
-  merchandiseId: string;
-  quantity: number;
-  selectedVariant?: unknown;
-};
+  merchandiseId: string
+  quantity: number
+  selectedVariant?: unknown
+}
 
 export function AddToCartButton({
   analytics,
@@ -15,19 +15,19 @@ export function AddToCartButton({
   lines,
   onClick,
 }: {
-  analytics?: unknown;
-  children: React.ReactNode;
-  disabled?: boolean;
-  lines: AddToCartLine[];
-  onClick?: () => void;
+  analytics?: unknown
+  children: React.ReactNode
+  disabled?: boolean
+  lines: AddToCartLine[]
+  onClick?: () => void
 }) {
-  const { formProps, register } = useCartForm();
-  const [isHydrated, setIsHydrated] = useState(false);
-  const line = lines[0];
+  const { formProps, register } = useCartForm()
+  const [isHydrated, setIsHydrated] = useState(false)
+  const line = lines[0]
 
   useEffect(() => {
-    setIsHydrated(true);
-  }, []);
+    setIsHydrated(true)
+  }, [])
 
   return (
     <form {...formProps({ afterSubmit: onClick ? () => onClick() : undefined })}>
@@ -42,5 +42,5 @@ export function AddToCartButton({
         {children}
       </button>
     </form>
-  );
+  )
 }

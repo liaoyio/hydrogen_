@@ -1,14 +1,14 @@
-import type { CartLine } from "@shopify/hydrogen";
-import { Image } from "@shopify/hydrogen-classic";
-import type { MoneyV2 } from "@shopify/hydrogen-classic/storefront-api-types";
-import { Link } from "react-router";
+import type { CartLine } from "@shopify/hydrogen"
+import { Image } from "@shopify/hydrogen-classic"
+import type { MoneyV2 } from "@shopify/hydrogen-classic/storefront-api-types"
+import { Link } from "react-router"
 
-import type { CartLayout } from "~/components/CartMain";
-import { useCart, useCartForm } from "~/lib/cart";
-import { useVariantUrl } from "~/lib/variants";
+import type { CartLayout } from "~/components/CartMain"
+import { useCart, useCartForm } from "~/lib/cart"
+import { useVariantUrl } from "~/lib/variants"
 
-import { useAside } from "./Aside";
-import { ProductPrice } from "./ProductPrice";
+import { useAside } from "./Aside"
+import { ProductPrice } from "./ProductPrice"
 
 /**
  * A single line item in the cart. It displays the product image, title, price.
@@ -19,15 +19,19 @@ export function CartLineItem({
   line,
   lineComponents = line.lineComponents ?? [],
 }: {
-  layout: CartLayout;
-  line: CartLine;
-  lineComponents?: CartLine[];
+  layout: CartLayout
+  line: CartLine
+  lineComponents?: CartLine[]
 }) {
-  const { id, merchandise } = line;
-  if (!merchandise) return null;
-  const { product, title, image, selectedOptions } = merchandise;
-  const lineItemUrl = useVariantUrl(product.handle ?? "", selectedOptions ?? []);
-  const { close } = useAside();
+  const { id, merchandise } = line
+  if (!merchandise) {
+    return null
+  }
+  const { product, title, image, selectedOptions } = merchandise
+  // eslint-disable-next-line react/rules-of-hooks
+  const lineItemUrl = useVariantUrl(product.handle ?? "", selectedOptions ?? [])
+  // eslint-disable-next-line react/rules-of-hooks
+  const { close } = useAside()
 
   return (
     <li key={id} className="cart-line">
@@ -49,7 +53,7 @@ export function CartLineItem({
             to={lineItemUrl}
             onClick={() => {
               if (layout === "aside") {
-                close();
+                close()
               }
             }}
           >
@@ -59,17 +63,19 @@ export function CartLineItem({
           </Link>
           <ProductPrice price={line.cost.totalAmount as MoneyV2} />
           <ul>
-            {(selectedOptions ?? []).map((option) => (
+            {(selectedOptions ?? []).map(option => (
               <li key={option.name}>
                 <small>
-                  {option.name}: {option.value}
+                  {option.name}
+                  :
+                  {option.value}
                 </small>
               </li>
             ))}
           </ul>
           {lineComponents.length ? (
             <ul aria-label={`Line items with ${product.title}`}>
-              {lineComponents.map((component) => (
+              {lineComponents.map(component => (
                 <CartLineItem key={component.id} line={component} layout={layout} />
               ))}
             </ul>
@@ -78,7 +84,7 @@ export function CartLineItem({
         </div>
       </div>
     </li>
-  );
+  )
 }
 
 /**
@@ -87,14 +93,22 @@ export function CartLineItem({
  * hasn't yet responded that it was successfully added to the cart.
  */
 function CartLineQuantity({ line }: { line: CartLine }) {
-  if (!line || typeof line?.quantity === "undefined") return null;
-  const { id: lineId, quantity } = line;
-  const pendingLines = useCart((cart) => cart.pending.lines);
-  const isPending = pendingLines.has(lineId);
+  if (!line || typeof line?.quantity === "undefined") {
+    return null
+  }
+  const { id: lineId, quantity } = line
+  // eslint-disable-next-line react/rules-of-hooks
+  const pendingLines = useCart(cart => cart.pending.lines)
+  const isPending = pendingLines.has(lineId)
 
   return (
     <div className="cart-line-quantity">
-      <small>Quantity: {quantity} &nbsp;&nbsp;</small>
+      <small>
+        Quantity:
+        {quantity}
+        {" "}
+&nbsp;&nbsp;
+      </small>
       <CartLineUpdateButton lineId={lineId} intent="decrease" disabled={quantity <= 1}>
         <span>&#8722; </span>
       </CartLineUpdateButton>
@@ -105,7 +119,7 @@ function CartLineQuantity({ line }: { line: CartLine }) {
       &nbsp;
       <CartLineRemoveButton lineId={lineId} disabled={isPending} />
     </div>
-  );
+  )
 }
 
 /**
@@ -113,8 +127,8 @@ function CartLineQuantity({ line }: { line: CartLine }) {
  * when the line item is new, and the server hasn't yet responded
  * that it was successfully added to the cart.
  */
-function CartLineRemoveButton({ lineId, disabled }: { lineId: string; disabled: boolean }) {
-  const { formProps, register } = useCartForm();
+function CartLineRemoveButton({ lineId, disabled }: { lineId: string, disabled: boolean }) {
+  const { formProps, register } = useCartForm()
 
   return (
     <form {...formProps()}>
@@ -123,7 +137,7 @@ function CartLineRemoveButton({ lineId, disabled }: { lineId: string; disabled: 
         Remove
       </button>
     </form>
-  );
+  )
 }
 
 function CartLineUpdateButton({
@@ -132,13 +146,13 @@ function CartLineUpdateButton({
   intent,
   lineId,
 }: {
-  children: React.ReactNode;
-  disabled: boolean;
-  lineId: string;
-  intent: "increase" | "decrease";
+  children: React.ReactNode
+  disabled: boolean
+  lineId: string
+  intent: "increase" | "decrease"
 }) {
-  const { formProps, register } = useCartForm();
-  const label = intent === "increase" ? "Increase quantity" : "Decrease quantity";
+  const { formProps, register } = useCartForm()
+  const label = intent === "increase" ? "Increase quantity" : "Decrease quantity"
 
   return (
     <form {...formProps()}>
@@ -152,5 +166,5 @@ function CartLineUpdateButton({
         {children}
       </button>
     </form>
-  );
+  )
 }

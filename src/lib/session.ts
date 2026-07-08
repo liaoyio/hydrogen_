@@ -1,5 +1,6 @@
-import type { HydrogenSession } from "@shopify/hydrogen-classic";
-import { createCookieSessionStorage, type SessionStorage, type Session } from "react-router";
+import type { HydrogenSession } from "@shopify/hydrogen-classic"
+import { createCookieSessionStorage } from "react-router"
+import type { SessionStorage, Session } from "react-router"
 
 /**
  * This is a custom session implementation for your Hydrogen shop.
@@ -7,14 +8,14 @@ import { createCookieSessionStorage, type SessionStorage, type Session } from "r
  * swap out the cookie-based implementation with something else!
  */
 export class AppSession implements HydrogenSession {
-  public isPending = false;
+  public isPending = false
 
-  #sessionStorage;
-  #session;
+  #sessionStorage
+  #session
 
   constructor(sessionStorage: SessionStorage, session: Session) {
-    this.#sessionStorage = sessionStorage;
-    this.#session = session;
+    this.#sessionStorage = sessionStorage
+    this.#session = session
   }
 
   static async init(request: Request, secrets: string[]) {
@@ -26,43 +27,43 @@ export class AppSession implements HydrogenSession {
         sameSite: "lax",
         secrets,
       },
-    });
+    })
 
     const session = await storage
       .getSession(request.headers.get("Cookie"))
-      .catch(() => storage.getSession());
+      .catch(() => storage.getSession())
 
-    return new this(storage, session);
+    return new this(storage, session)
   }
 
   get has() {
-    return this.#session.has;
+    return this.#session.has
   }
 
   get get() {
-    return this.#session.get;
+    return this.#session.get
   }
 
   get flash() {
-    return this.#session.flash;
+    return this.#session.flash
   }
 
   get unset() {
-    this.isPending = true;
-    return this.#session.unset;
+    this.isPending = true
+    return this.#session.unset
   }
 
   get set() {
-    this.isPending = true;
-    return this.#session.set;
+    this.isPending = true
+    return this.#session.set
   }
 
   destroy() {
-    return this.#sessionStorage.destroySession(this.#session);
+    return this.#sessionStorage.destroySession(this.#session)
   }
 
   commit() {
-    this.isPending = false;
-    return this.#sessionStorage.commitSession(this.#session);
+    this.isPending = false
+    return this.#sessionStorage.commitSession(this.#session)
   }
 }

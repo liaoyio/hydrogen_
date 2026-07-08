@@ -1,16 +1,16 @@
-import { Image } from "@shopify/hydrogen-classic";
+import { Image } from "@shopify/hydrogen-classic"
 
 type ProductImageData = {
-  altText?: string | null;
-  height?: number | null;
-  id?: string | null;
-  url: string;
-  width?: number | null;
-} | null;
+  altText?: string | null
+  height?: number | null
+  id?: string | null
+  url: string
+  width?: number | null
+} | null
 
 export function ProductImage({ image }: { image: ProductImageData }) {
   if (!image) {
-    return <div className="product-image" />;
+    return <div className="product-image" />
   }
   return (
     <div className="product-image">
@@ -22,5 +22,5 @@ export function ProductImage({ image }: { image: ProductImageData }) {
         sizes="(min-width: 45em) 50vw, 100vw"
       />
     </div>
-  );
+  )
 }

@@ -1,19 +1,19 @@
-import { Suspense } from "react";
-import { Await, NavLink } from "react-router";
+import { Suspense } from "react"
+import { Await, NavLink } from "react-router"
 
-import type { FooterQuery, HeaderQuery } from "~/lib/fragments";
+import type { FooterQuery, HeaderQuery } from "~/lib/fragments"
 
 interface FooterProps {
-  footer: Promise<FooterQuery | null>;
-  header: HeaderQuery;
-  publicStoreDomain: string;
+  footer: Promise<FooterQuery | null>
+  header: HeaderQuery
+  publicStoreDomain: string
 }
 
 export function Footer({ footer: footerPromise, header, publicStoreDomain }: FooterProps) {
   return (
     <Suspense>
       <Await resolve={footerPromise}>
-        {(footer) => (
+        {footer => (
           <footer className="footer">
             {footer?.menu && header.shop.primaryDomain?.url && (
               <FooterMenu
@@ -26,7 +26,7 @@ export function Footer({ footer: footerPromise, header, publicStoreDomain }: Foo
         )}
       </Await>
     </Suspense>
-  );
+  )
 }
 
 function FooterMenu({
@@ -34,22 +34,24 @@ function FooterMenu({
   primaryDomainUrl,
   publicStoreDomain,
 }: {
-  menu: FooterQuery["menu"];
-  primaryDomainUrl: FooterProps["header"]["shop"]["primaryDomain"]["url"];
-  publicStoreDomain: string;
+  menu: FooterQuery["menu"]
+  primaryDomainUrl: FooterProps["header"]["shop"]["primaryDomain"]["url"]
+  publicStoreDomain: string
 }) {
   return (
     <nav className="footer-menu" role="navigation">
       {(menu || FALLBACK_FOOTER_MENU).items.map((item) => {
-        if (!item.url) return null;
+        if (!item.url) {
+          return null
+        }
         // if the url is internal, we strip the domain
-        const url =
-          item.url.includes("myshopify.com") ||
-          item.url.includes(publicStoreDomain) ||
-          item.url.includes(primaryDomainUrl)
+        const url
+          = item.url.includes("myshopify.com")
+            || item.url.includes(publicStoreDomain)
+            || item.url.includes(primaryDomainUrl)
             ? new URL(item.url).pathname
-            : item.url;
-        const isExternal = !url.startsWith("/");
+            : item.url
+        const isExternal = !url.startsWith("/")
         return isExternal ? (
           <a href={url} key={item.id} rel="noopener noreferrer" target="_blank">
             {item.title}
@@ -58,10 +60,10 @@ function FooterMenu({
           <NavLink end key={item.id} prefetch="intent" style={activeLinkStyle} to={url}>
             {item.title}
           </NavLink>
-        );
+        )
       })}
     </nav>
-  );
+  )
 }
 
 const FALLBACK_FOOTER_MENU = {
@@ -104,11 +106,11 @@ const FALLBACK_FOOTER_MENU = {
       items: [],
     },
   ],
-};
+}
 
-function activeLinkStyle({ isActive, isPending }: { isActive: boolean; isPending: boolean }) {
+function activeLinkStyle({ isActive, isPending }: { isActive: boolean, isPending: boolean }) {
   return {
     fontWeight: isActive ? "bold" : undefined,
     color: isPending ? "grey" : "white",
-  };
+  }
 }

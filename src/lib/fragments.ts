@@ -1,4 +1,4 @@
-import { gql } from "@shopify/hydrogen";
+import { gql } from "@shopify/hydrogen"
 // NOTE: https://shopify.dev/docs/api/storefront/latest/queries/cart
 export const CART_QUERY_FRAGMENT = gql(`
   fragment Money on MoneyV2 {
@@ -170,7 +170,7 @@ export const CART_QUERY_FRAGMENT = gql(`
       applicable
     }
   }
-`);
+`)
 
 const MENU_FRAGMENT = gql(`
   fragment MenuItem on MenuItem {
@@ -196,7 +196,7 @@ const MENU_FRAGMENT = gql(`
       ...ParentMenuItem
     }
   }
-`);
+`)
 
 export const HEADER_QUERY = gql(
   `
@@ -229,7 +229,7 @@ export const HEADER_QUERY = gql(
   }
 `,
   [MENU_FRAGMENT],
-);
+)
 
 export const FOOTER_QUERY = gql(
   `
@@ -244,40 +244,40 @@ export const FOOTER_QUERY = gql(
   }
 `,
   [MENU_FRAGMENT],
-);
+)
 
 type MenuItem = {
-  id: string;
-  resourceId?: string | null;
-  tags: string[];
-  title: string;
-  type: string;
-  url?: string | null;
-  items?: MenuItem[];
-};
+  id: string
+  resourceId?: string | null
+  tags: string[]
+  title: string
+  type: string
+  url?: string | null
+  items?: MenuItem[]
+}
 
 type Menu = {
-  id: string;
-  items: MenuItem[];
-};
+  id: string
+  items: MenuItem[]
+}
 
 type Shop = {
-  id: string;
-  name: string;
-  description?: string | null;
-  primaryDomain: { url: string };
+  id: string
+  name: string
+  description?: string | null
+  primaryDomain: { url: string }
   brand?: {
     logo?: {
-      image?: { url: string } | null;
-    } | null;
-  } | null;
-};
+      image?: { url: string } | null
+    } | null
+  } | null
+}
 
 export type HeaderQuery = {
-  shop: Shop;
-  menu?: Menu | null;
-};
+  shop: Shop
+  menu?: Menu | null
+}
 
 export type FooterQuery = {
-  menu?: Menu | null;
-};
+  menu?: Menu | null
+}

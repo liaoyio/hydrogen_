@@ -7,9 +7,13 @@ export function MockShopNotice() {
           You&rsquo;re seeing mocked products because no store is connected to this project yet.
         </p>
         <p>
-          Link a store by running <code>npx shopify hydrogen link</code> in your terminal.
+          Link a store by running
+          {" "}
+          <code>npx shopify hydrogen link</code>
+          {" "}
+          in your terminal.
         </p>
       </div>
     </section>
-  );
+  )
 }
