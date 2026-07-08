@@ -7,7 +7,7 @@ export async function loader({ request, params, context: { storefront } }: Route
     storefront: storefront as unknown as Storefront,
     request,
     params,
-    locales: ["EN-US", "EN-CA", "FR-CA"],
+    locales: ["EN-US"],
     getLink: ({ type, baseUrl, handle, locale }) => {
       if (!locale) return `${baseUrl}/${type}/${handle}`;
       return `${baseUrl}/${locale}/${type}/${handle}`;
@@ -15,6 +15,5 @@ export async function loader({ request, params, context: { storefront } }: Route
   });
 
   response.headers.set("Cache-Control", `max-age=${60 * 60 * 24}`);
-
   return response;
 }

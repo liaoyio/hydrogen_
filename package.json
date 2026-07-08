@@ -8,11 +8,7 @@
     "build": "shopify hydrogen build --no-lockfile-check",
     "dev": "shopify hydrogen dev",
     "preview": "shopify hydrogen preview --build",
-    "typecheck": "react-router typegen && tsc --noEmit",
-    "e2e": "playwright test",
-    "e2e:old-cookies": "playwright test --project=old-cookies",
-    "e2e:new-cookies": "playwright test --project=new-cookies",
-    "e2e:smoke": "playwright test --project=smoke"
+    "typecheck": "react-router typegen && tsc --noEmit"
   },
   "dependencies": {
     "@shopify/hydrogen": "0.0.0-preview-0c3bff8-20260618001533",
@@ -23,7 +19,6 @@
     "react-router": "7.15.1"
   },
   "devDependencies": {
-    "@playwright/test": "^1.57.0",
     "@react-router/dev": "7.15.1",
     "@react-router/fs-routes": "7.15.1",
     "@shopify/cli": "3.94.3",
@@ -33,15 +28,11 @@
     "@total-typescript/ts-reset": "^0.6.1",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
-    "msw": "^2.14.3",
     "tailwindcss": "^4.2.2",
     "typescript": "^5.9.3",
-    "vite": "^8.0.3",
-    "yaml": "^2.8.4"
+    "vite": "^8.0.3"
   },
-  "browserslist": [
-    "defaults"
-  ],
+  "browserslist": [ "defaults" ],
   "engines": {
     "node": "^22 || ^24"
   }
