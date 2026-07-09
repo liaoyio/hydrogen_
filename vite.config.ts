@@ -26,7 +26,13 @@ export default defineConfig({
        * Include 'example-dep' in the array below.
        * @see https://vitejs.dev/config/dep-optimization-options
        */
-      include: ["react-router > set-cookie-parser", "react-router > cookie", "react-router"],
+      include: [
+        "sort-by",
+        "remove-accents",
+        "react-router > set-cookie-parser",
+        "react-router > cookie",
+        "react-router",
+      ],
     },
   },
   server: {

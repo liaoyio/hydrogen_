@@ -1,7 +1,7 @@
 import { getSitemap } from "@shopify/hydrogen-classic"
 import type { Storefront } from "@shopify/hydrogen-classic"
 
-import type { Route } from "../+types/sitemap.$type.$page[.xml]"
+import type { Route } from "./+types/$type"
 
 export async function loader({ request, params, context: { storefront } }: Route.LoaderArgs) {
   const response = await getSitemap({

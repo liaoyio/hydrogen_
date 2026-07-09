@@ -1,0 +1,172 @@
+---
+description: Hydrogen 数据加载选型：Storefront 走服务端 loader/action，React Query 仅用于第三方 API
+globs: src/routes/**/*.{ts,tsx}
+alwaysApply: false
+---
+
+# Hydrogen + React Query 获取数据规范
+
+
+## 1. 先选型，再写代码
+
+**Shopify Storefront API 一律走服务端 `loader` / `action`，不要用 React Query 在浏览器里调。**
+
+| 场景 | 用法 | 不要用 |
+|------|------|--------|
+| Shopify Storefront（商品、集合、购物车等） | 服务端 `loader` / `action` + `context.storefront` | `useQuery`、`clientLoader` 直连 Storefront |
+| SSR 首屏 / SEO / 表单写入 | 同上 | 浏览器 `fetch` Storefront |
+| 第三方 API + 客户端缓存 / 轮询 | `useQuery` 或 `clientLoader` + `useSuspenseQuery` | 服务端 `loader` 再塞一份相同数据 |
+| 第三方 API 需鉴权或写入 | 服务端 `loader` / `action` 或同源 Resource Route 代理 | 浏览器直连带 token 的外部 API |
+
+```tsx
+// ❌ 商品页用 useQuery 调 Storefront
+useQuery({ queryFn: () => fetch('https://xxx.myshopify.com/api/...') })
+
+// ✅ Storefront 走 Hydrogen loader / action
+export async function loader({ context }: Route.LoaderArgs) {
+  return context.storefront.query(PRODUCTS_QUERY)
+}
+export async function action({ request, context }: Route.ActionArgs) {
+  // 加购、更新购物车等
+}
+```
+
+## 2. 第三方 API 与 CSP
+
+Hydrogen 的 CSP 会拦截浏览器对未放行域名的 `fetch`（表现为 `Failed to fetch`）。**只有第三方 API 才需要在客户端请求**；此时二选一：
+
+1. **`connectSrc` 放行** — 只读、域名少、无敏感 token
+2. **同源 Resource Route 代理** — 需鉴权、写入、或不想改 CSP
+
+```tsx
+// ✅ 第三方只读 API，已配置 connectSrc
+useQuery({
+  queryKey: ['reviews'],
+  queryFn: () => fetch('https://api.third-party.com/reviews').then(r => r.json()),
+})
+
+// ✅ 需隐藏凭证：浏览器只打同源路径
+queryFn: () => fetch('/api/reviews').then(r => r.json())
+```
+
+```tsx
+// ❌ Storefront 走客户端 fetch（无论是否配 CSP）
+queryFn: () => fetch(storefrontGraphqlUrl, { headers: { 'X-Shopify-Storefront-Access-Token': token } })
+
+// ❌ 未配 connectSrc 就直连外部 API
+queryFn: () => fetch('https://api.third-party.com/...')
+```
+
+## 3. clientLoader + React Query（第三方 API）
+
+适用于第三方 API 需要路由级预取和客户端缓存的场景。
+
+```tsx
+// query 定义：用 queryOptions，key 含所有影响结果的参数
+const todosQuery = (limit = 20) =>
+  queryOptions({
+    queryKey: ['demo', 'todos', limit],
+    queryFn: async () => {
+      const { todos } = await fetchTodosClient(limit)
+      return todos
+    },
+  })
+
+// 路由进入前预取进缓存
+export async function clientLoader() {
+  await queryClient.ensureQueryData(todosQuery())
+  return null // 列表数据放 Query 缓存，不重复塞 loaderData
+}
+
+// QueryClientProvider 在 root.tsx 全局挂载，路由内直接用 useQuery / useSuspenseQuery
+function Panel() {
+  const { data: todos } = useSuspenseQuery(todosQuery())
+  return <ul>{todos.map(...)}</ul>
+}
+
+// 必须：HydrateFallback（clientLoader 场景）
+export default function Route() {
+  return <Panel />
+}
+export function HydrateFallback() {
+  return <p>加载中…</p>
+}
+```
+
+```tsx
+// ❌ clientLoader 返回大列表，组件又用 useQuery 再请求一次
+export async function clientLoader() {
+  return { todos: await fetchTodosClient() }
+}
+function Panel() {
+  const { data } = useQuery({ queryKey: ['todos'], queryFn: fetchTodosClient })
+}
+
+// ❌ 只有 useSuspenseQuery，没有 clientLoader 预取 → 首屏可能闪 loading
+```
+
+## 4. useQuery 写法（第三方 API）
+
+适用于第三方 API 需要显式 loading/error 或客户端轮询的场景。
+
+```tsx
+// ✅ 显式处理 loading / error；过滤放客户端
+const { data, isLoading, isError, error, refetch } = useQuery({
+  queryKey: ['demo', 'todos', 'use-query'],
+  queryFn: async () => (await fetchTodosClient()).todos,
+})
+
+// 变更后失效缓存（clientAction 或 mutation 回调里）
+await queryClient.invalidateQueries({ queryKey: ['demo', 'todos', 'use-query'] })
+```
+
+```tsx
+// ❌ 用 useQuery 却不处理 isLoading / isError
+const { data } = useQuery({ queryKey: ['todos'], queryFn: loadTodos })
+return <ul>{data!.map(...)}</ul> // data 可能为 undefined
+```
+
+## 5. 变更数据：clientAction + invalidateQueries
+
+```tsx
+export async function clientAction({ request }: Route.ClientActionArgs) {
+  const formData = await request.formData()
+  if (formData.get('intent') === 'add') {
+    await addTodoClient(String(formData.get('text')))
+  }
+  await queryClient.invalidateQueries({ queryKey: ['demo', 'todos'] })
+  return null
+}
+```
+
+```tsx
+// ❌ 假 API（只模拟响应、不持久化）当真实 CRUD 演示
+await fetch('https://dummyjson.com/todos/add', { method: 'POST' })
+
+// ❌ 变更后忘记 invalidate → UI 不更新
+await addTodoClient(text) // 没有 invalidateQueries
+```
+
+## 6. QueryClient 与文件组织
+
+```ts
+// src/shared/provider/query-client.ts：全局单例
+export const queryClient = new QueryClient({
+  defaultOptions: { queries: { staleTime: 10_000 } },
+})
+```
+
+推荐拆分：
+
+- `src/shared/provider/query-client.ts` — 全局 QueryClient 单例
+- `src/shared/provider/query.tsx` — QueryClientProvider + Devtools（在 root.tsx 挂载）
+
+## 7. 快速检查清单
+
+新增数据获取代码前确认：
+
+- [ ] **Storefront 数据是否走 `context.storefront` 的 loader / action？**（禁止客户端 fetch）
+- [ ] 第三方 API 若走客户端：`connectSrc` 已放行，或已用同源代理？
+- [ ] `clientLoader` 场景是否用了 `ensureQueryData` + `useSuspenseQuery`？
+- [ ] `queryKey` 是否包含会改变结果的参数？
+- [ ] 写入后是否 `invalidateQueries` 或 `refetch`？

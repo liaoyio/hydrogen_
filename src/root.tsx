@@ -13,6 +13,7 @@ import {
 
 import favicon from "~/assets/favicon.svg"
 import { getShopAnalytics, HydrogenAnalyticsProvider } from "~/lib/analytics"
+import ReactQueryProvider from "~/shared/provider/query"
 
 import type { Route } from "./+types/root"
 
@@ -92,14 +93,19 @@ export function Layout({ children }: { children?: React.ReactNode }) {
 export default function App() {
   const data = useRouteLoaderData<RootLoader>("root")
 
-  if (!data) {
-    return <Outlet />
-  }
-
   return (
-    <HydrogenAnalyticsProvider shop={data.shop} consent={data.consent}>
-      <Outlet />
-    </HydrogenAnalyticsProvider>
+    <ReactQueryProvider>
+      {!data
+        ? (<Outlet />)
+        : (
+            <HydrogenAnalyticsProvider
+              shop={data.shop}
+              consent={data.consent}
+            >
+              <Outlet />
+            </HydrogenAnalyticsProvider>
+          )}
+    </ReactQueryProvider>
   )
 }
 
